@@ -1,4 +1,5 @@
 import UIKit
+import RswiftResources
 
 final class SearchTextFieldViewController: UIViewController {
     
@@ -11,27 +12,7 @@ final class SearchTextFieldViewController: UIViewController {
     private lazy var cancelButton = UIButton(type: .system)
     
     // MARK: - State
-    // Не нашёл в ТЗ чёткого описания поведения UI на случай,
-    // если пользователь не подтвердит поиск после ввода текста.
-    // Поэтому логика такая:
-    //
-    // `inputText` хранит текущее значение поля ввода,
-    // `appliedSearchText` — последний подтверждённый поисковый запрос.
-    //
-    // - если пользователь ввёл текст и тапнул вне поля,
-    //   клавиатура скрывается, текст остаётся в поле,
-    //   кнопка "Отменить" скрывается, поиск не применяется;
-    // - если пользователь нажал Search на клавиатуре,
-    //   `inputText` сохраняется в `appliedSearchText`,
-    //   передаётся наружу как поисковый фильтр,
-    //   кнопка "Отменить" остаётся видимой для сброса поиска;
-    // - если пользователь нажал "Отменить",
-    //   поле ввода, `inputText` и `appliedSearchText` очищаются,
-    //   кнопка "Отменить" скрывается,
-    //   а главный экран получает пустую строку для сброса фильтра.
-    
     private var inputText: String = ""
-    private var appliedSearchText: String = ""
     
     // MARK: - Lifecycle
     override func viewDidLoad() {
@@ -87,7 +68,7 @@ final class SearchTextFieldViewController: UIViewController {
         searchTextField.leftView?.tintColor = .ypGray
         
         searchTextField.attributedPlaceholder = NSAttributedString(
-            string: "Поиск",
+            string: R.string.localizable.trackersSearchPlaceholder(),
             attributes: [
                 .font: UIFont.systemFont(ofSize: 17, weight: .regular),
                 .foregroundColor: UIColor.ypGray
@@ -119,7 +100,7 @@ final class SearchTextFieldViewController: UIViewController {
             for: .touchUpInside
         )
         
-        cancelButton.setTitle("Отменить", for: .normal)
+        cancelButton.setTitle(R.string.localizable.globalButtonCancel(), for: .normal)
         cancelButton.setTitleColor(.ypBlue, for: .normal)
         cancelButton.titleLabel?.font = UIFont.systemFont(
             ofSize: 17,
@@ -143,34 +124,40 @@ final class SearchTextFieldViewController: UIViewController {
     
     // MARK: - Actions
     @objc private func searchTextDidChange() {
-        inputText = searchTextField.text ?? ""
+        updateInputText(searchTextField.text ?? "")
     }
-    
+
     @objc private func cancelButtonDidTap() {
-        inputText = ""
-        appliedSearchText = ""
-        
         searchTextField.text = ""
         searchTextField.resignFirstResponder()
+        
+        updateInputText("")
         setCancelButtonHidden(true)
-        
-        delegate?.didFinishInputEditing(inputText)
     }
-    
+
     // MARK: - Public Methods
-    func finishInputEditing() {
-        searchTextField.resignFirstResponder()
-        
-        appliedSearchText = inputText
-        delegate?.didFinishInputEditing(inputText)
-    }
-    
     func hideKeyboard() {
         searchTextField.resignFirstResponder()
         
-        if appliedSearchText.isEmpty {
+        let trimmedInputText = inputText.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        )
+        
+        if trimmedInputText.isEmpty {
+            searchTextField.text = ""
+            updateInputText("")
             setCancelButtonHidden(true)
         }
+    }
+
+    // MARK: - Data Updates
+    private func updateInputText(_ text: String) {
+        guard inputText != text else {
+            return
+        }
+        
+        inputText = text
+        delegate?.didChangeInputText(text)
     }
     
     // MARK: - Content State
@@ -209,11 +196,16 @@ final class SearchTextFieldViewController: UIViewController {
 extension SearchTextFieldViewController: UISearchTextFieldDelegate {
     
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        finishInputEditing()
+        hideKeyboard()
         return true
     }
     
     func textFieldDidBeginEditing(_ textField: UITextField) {
         setCancelButtonHidden(false)
+    }
+    
+    func textFieldShouldClear(_ textField: UITextField) -> Bool {
+        updateInputText("")
+        return true
     }
 }

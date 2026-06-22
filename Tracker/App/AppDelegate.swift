@@ -8,6 +8,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     ) -> Bool {
         DaysValueTransformer.register()
         ColorValueTransformer.register()
+        
+        AnalyticsService.activate()
+        
         return true
     }
     

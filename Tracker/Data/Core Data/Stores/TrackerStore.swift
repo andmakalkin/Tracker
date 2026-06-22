@@ -34,10 +34,12 @@ extension TrackerStore: TrackerStoreProtocol {
         trackerEntity.color = tracker.color
         trackerEntity.emoji = tracker.emoji
         trackerEntity.schedule = tracker.schedule as NSSet
+        trackerEntity.isPinned = tracker.isPinned
         trackerEntity.category = categoryEntity
         
         try context.saveContextIfNeeded()
-        print("\n✅ [TrackerStore] addTracker: добавлен новый трекер:\n\(tracker.title)")
+        
+        AppLogger.trackerStore.success("добавлен новый трекер")
     }
     
     func updateTracker(_ tracker: Tracker, in category: TrackerCategory) throws {
@@ -50,10 +52,21 @@ extension TrackerStore: TrackerStoreProtocol {
         trackerEntity.color = tracker.color
         trackerEntity.emoji = tracker.emoji
         trackerEntity.schedule = tracker.schedule as NSSet
+        trackerEntity.isPinned = tracker.isPinned
         trackerEntity.category = categoryEntity
         
         try context.saveContextIfNeeded()
-        print("\n✅ [TrackerStore] updateTracker: обновлён трекер:\n\(tracker.title)")
+        
+        AppLogger.trackerStore.success("обновлён трекер")
+    }
+    
+    func updateTrackerPinState(trackerID: UUID, isPinned: Bool) throws {
+        let trackerEntity = try entityProvider.fetchTracker(with: trackerID)
+        trackerEntity.isPinned = isPinned
+        
+        try context.saveContextIfNeeded()
+        
+        AppLogger.trackerStore.success("обновлено состояние закрепления трекера")
     }
     
     func deleteTracker(_ tracker: Tracker) throws {
@@ -61,7 +74,8 @@ extension TrackerStore: TrackerStoreProtocol {
         
         context.delete(trackerEntity)
         try context.saveContextIfNeeded()
-        print("\n✅ [TrackerStore] deleteTracker: удалён трекер:\n\(tracker.title)")
+        
+        AppLogger.trackerStore.success("удалён трекер")
     }
     
     func fetchTrackerCategory(for tracker: Tracker) throws -> TrackerCategory {

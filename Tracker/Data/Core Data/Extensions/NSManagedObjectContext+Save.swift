@@ -1,6 +1,7 @@
 import CoreData
 
 extension NSManagedObjectContext {
+    
     func saveContextIfNeeded() throws {
         guard hasChanges else {
             return
@@ -10,7 +11,12 @@ extension NSManagedObjectContext {
             try save()
         } catch {
             rollback()
-            print("❌ [NSManagedObjectContext] saveContextIfNeeded: не удалось выполнить сохранение")
+            
+            AppLogger.nsManagedObjectContext.failure(
+                "не удалось выполнить сохранение",
+                error: error
+            )
+            
             throw error
         }
     }

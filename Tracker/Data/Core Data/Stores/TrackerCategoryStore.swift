@@ -41,7 +41,8 @@ extension TrackerCategoryStore: TrackerCategoryStoreProtocol {
         categoryEntity.title = trackerCategory.title
         
         try context.saveContextIfNeeded()
-        print("\n✅ [TrackerCategoryStore] addTrackerCategory: добавлена новая категория:\n\(trackerCategory.title)")
+        
+        AppLogger.trackerCategoryStore.success("добавлена новая категория")
     }
     
     func deleteTrackerCategory(_ trackerCategory: TrackerCategory) throws {
@@ -51,7 +52,8 @@ extension TrackerCategoryStore: TrackerCategoryStoreProtocol {
         
         context.delete(categoryEntity)
         try context.saveContextIfNeeded()
-        print("\n✅ [TrackerCategoryStore] deleteTrackerCategory: удалена категория:\n\(trackerCategory.title)")
+        
+        AppLogger.trackerCategoryStore.success("удалена категория")
     }
     
     func updateTrackerCategory(
@@ -72,7 +74,8 @@ extension TrackerCategoryStore: TrackerCategoryStoreProtocol {
         categoryEntity.title = newTitle
         
         try context.saveContextIfNeeded()
-        print("\n✅ [TrackerCategoryStore] updateTrackerCategory: название категории изменено на:\n\(newTitle)")
+        
+        AppLogger.trackerCategoryStore.success("обновлена категория")
     }
     
     func fetchTrackerCategory(with id: UUID) throws -> TrackerCategory {

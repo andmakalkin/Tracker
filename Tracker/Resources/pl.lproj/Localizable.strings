@@ -1,0 +1,81 @@
+"onboarding.page1.label" = "Śledź tylko to, czego chcesz";
+"onboarding.page2.label" = "Nawet jeśli nie chodzi o litry wody ani jogę";
+"onboarding.button.finish" = "Oto technologia!";
+
+"tab.trackers" = "Trackery";
+"tab.statistics" = "Statystyki";
+
+"trackers.title" = "Trackery";
+"trackers.button.filters" = "Filtry";
+"trackers.search.placeholder" = "Szukaj";
+"trackers.section.pinned" = "Przypięte";
+"trackers.stub.label" = "Co chcesz śledzić?";
+"trackers.searchStub.label" = "Nic nie znaleziono";
+"trackers.alert.deleteConfirm.title" = "Czy na pewno chcesz usunąć tracker?";
+
+"trackerFilters.title" = "Filtry";
+"trackerFilters.cell.allTrackers" = "Wszystkie trackery";
+"trackerFilters.cell.trackersForToday" = "Trackery na dziś";
+"trackerFilters.cell.completed" = "Ukończone";
+"trackerFilters.cell.incomplete" = "Nieukończone";
+
+"statistics.title" = "Statystyki";
+"statistics.stub.label" = "Nie ma jeszcze nic do analizy";
+"statistics.card.bestPeriod.title" = "Najlepszy okres";
+"statistics.card.perfectDays.title" = "Idealne dni";
+"statistics.card.completedTrackers.title" = "Ukończone trackery";
+"statistics.card.averageValue.title" = "Średnia dzienna";
+
+"trackerTypeSelection.title" = "Tworzenie trackera";
+"trackerTypeSelection.button.regular" = "Nawyk";
+"trackerTypeSelection.button.irregular" = "Nieregularne wydarzenie";
+
+"trackerConfiguration.title.newRegular" = "Nowy nawyk";
+"trackerConfiguration.title.newIrregular" = "Nowe nieregularne wydarzenie";
+"trackerConfiguration.title.editRegular" = "Edytuj nawyk";
+"trackerConfiguration.title.editIrregular" = "Edytuj nieregularne wydarzenie";
+"trackerConfiguration.textfield.placeholder" = "Wprowadź nazwę trackera";
+"trackerConfiguration.cell.category" = "Kategoria";
+"trackerConfiguration.cell.schedule" = "Harmonogram";
+"trackerConfiguration.label.emoji" = "Emoji";
+"trackerConfiguration.label.color" = "Kolor";
+"trackerConfiguration.button.create" = "Utwórz";
+"trackerConfiguration.button.save" = "Zapisz";
+
+"scheduleSelection.title" = "Harmonogram";
+"scheduleSelection.button.done" = "Gotowe";
+
+"categorySelection.title" = "Kategoria";
+"categorySelection.button.newCategory" = "Dodaj kategorię";
+"categorySelection.stub.label" = "Nawyki i wydarzenia można grupować\nwedług tematu";
+"categorySelection.alert.deleteConfirm.title" = "Czy na pewno nie potrzebujesz już tej kategorii?";
+
+"categoryConfiguration.title.new" = "Nowa kategoria";
+"categoryConfiguration.title.edit" = "Edytuj kategorię";
+"categoryConfiguration.textfield.placeholder" = "Wprowadź nazwę kategorii";
+"categoryConfiguration.button.save" = "Gotowe";
+
+"global.textfield.charLimitWarning" = "Limit %d znaków";
+
+"global.button.pin" = "Przypnij";
+"global.button.unpin" = "Odepnij";
+"global.button.edit" = "Edytuj";
+"global.button.delete" = "Usuń";
+"global.button.cancel" = "Anuluj";
+
+"global.day.monday" = "Poniedziałek";
+"global.day.tuesday" = "Wtorek";
+"global.day.wednesday" = "Środa";
+"global.day.thursday" = "Czwartek";
+"global.day.friday" = "Piątek";
+"global.day.saturday" = "Sobota";
+"global.day.sunday" = "Niedziela";
+"global.day.daily" = "Codziennie";
+
+"global.day.monday.short" = "Pon";
+"global.day.tuesday.short" = "Wt";
+"global.day.wednesday.short" = "Śr";
+"global.day.thursday.short" = "Czw";
+"global.day.friday.short" = "Pt";
+"global.day.saturday.short" = "Sob";
+"global.day.sunday.short" = "Nd";

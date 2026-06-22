@@ -1,11 +1,12 @@
 import UIKit
-
-enum UserDefaultsKey {
-    static let didShowOnboarding = "didShowOnboarding"
-}
+import RswiftResources
 
 final class OnboardingViewController: UIPageViewController {
-
+    
+    // MARK: - Dependencies
+    private let screenFactory: OnboardingScreenFactoryProtocol
+    private let analyticsService: AnalyticsServiceProtocol
+    
     // MARK: - Child View Controllers
     private let firstViewController = UIViewController()
     private let secondViewController = UIViewController()
@@ -20,6 +21,25 @@ final class OnboardingViewController: UIPageViewController {
         secondViewController
     ]
     
+    // MARK: - Initialization
+    init(
+        screenFactory: OnboardingScreenFactoryProtocol,
+        analyticsService: AnalyticsServiceProtocol
+    ) {
+        self.screenFactory = screenFactory
+        self.analyticsService = analyticsService
+        
+        super.init(
+            transitionStyle: .scroll,
+            navigationOrientation: .horizontal
+        )
+    }
+    
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        nil
+    }
+    
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -30,8 +50,23 @@ final class OnboardingViewController: UIPageViewController {
         setupView()
     }
     
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        
+        analyticsService.report(event: .open, screen: .onboarding)
+    }
+    
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        
+        analyticsService.report(event: .close, screen: .onboarding)
+    }
+    
     // MARK: - UI Setup
     private func setupView() {
+        view.overrideUserInterfaceStyle = .light
+        view.backgroundColor = .ypWhite
+        
         setupDoneButton()
         setupFirstViewController()
         setupSecondViewController()
@@ -46,7 +81,7 @@ final class OnboardingViewController: UIPageViewController {
             for: .touchUpInside
         )
         
-        doneButton.setTitle("Вот это технологии!", for: .normal)
+        doneButton.setTitle(R.string.localizable.onboardingButtonFinish(), for: .normal)
         doneButton.setTitleColor(.ypWhite, for: .normal)
         doneButton.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .medium)
         doneButton.backgroundColor = .ypBlack
@@ -79,7 +114,7 @@ final class OnboardingViewController: UIPageViewController {
         setupViewController(
             firstViewController,
             backgroundImage: UIImage(resource: .onboardingBackgroundBlue),
-            text: "Отслеживайте только\nто, что хотите"
+            text: R.string.localizable.onboardingPage1Label()
         )
     }
     
@@ -87,11 +122,17 @@ final class OnboardingViewController: UIPageViewController {
         setupViewController(
             secondViewController,
             backgroundImage: UIImage(resource: .onboardingBackgroundRed),
-            text: "Даже если это\nне литры воды и йога"
+            text: R.string.localizable.onboardingPage2Label()
         )
     }
     
     private func setupPageControl() {
+        pageControl.addTarget(
+            self,
+            action: #selector(pageControlValueDidChange),
+            for: .valueChanged
+        )
+        
         pageControl.numberOfPages = pages.count
         pageControl.currentPage = 0
         pageControl.currentPageIndicatorTintColor = .ypBlack
@@ -129,13 +170,15 @@ final class OnboardingViewController: UIPageViewController {
     ) {
         let backgroundImageView = UIImageView()
         backgroundImageView.image = backgroundImage
-        backgroundImageView.contentMode = .scaleAspectFit
+        backgroundImageView.contentMode = .scaleAspectFill
         
         let textLabel = UILabel()
         textLabel.text = text
         textLabel.font = UIFont.systemFont(ofSize: 32, weight: .bold)
         textLabel.numberOfLines = 2
         textLabel.textAlignment = .center
+        textLabel.adjustsFontSizeToFitWidth = true
+        textLabel.minimumScaleFactor = 0.5
         
         viewController.view.addSubview(backgroundImageView)
         viewController.view.addSubview(textLabel)
@@ -173,13 +216,39 @@ final class OnboardingViewController: UIPageViewController {
     }
     
     // MARK: - Actions
-    @objc
-    private func doneButtonDidTap() {
+    @objc private func doneButtonDidTap() {
+        analyticsService.report(event: .click, screen: .onboarding, item: .done)
+        
         UserDefaults.standard.set(
             true,
             forKey: UserDefaultsKey.didShowOnboarding
         )
         switchToMainScreen()
+    }
+    
+    @objc private func pageControlValueDidChange(_ sender: UIPageControl) {
+        guard
+            let currentViewController = viewControllers?.first,
+            let currentIndex = pages.firstIndex(of: currentViewController)
+        else { return }
+        
+        let targetIndex = sender.currentPage
+        
+        guard targetIndex != currentIndex else { return }
+        
+        let direction: UIPageViewController.NavigationDirection = targetIndex > currentIndex
+            ? .forward
+            : .reverse
+        
+        setViewControllers(
+            [pages[targetIndex]],
+            direction: direction,
+            animated: true
+        ) { [weak self] completed in
+            guard completed else { return }
+            
+            self?.analyticsService.report(event: .click, screen: .onboarding, item: .nextPage)
+        }
     }
     
     // MARK: - Navigation
@@ -189,8 +258,8 @@ final class OnboardingViewController: UIPageViewController {
             let window = windowScene.windows.first
         else { return }
         
-        let tabBarController = TabBarController()
-        window.rootViewController = tabBarController
+        let mainViewController = screenFactory.makeMainScreen()
+        window.rootViewController = mainViewController
     }
 }
 
@@ -241,10 +310,12 @@ extension OnboardingViewController: UIPageViewControllerDelegate {
         previousViewControllers: [UIViewController],
         transitionCompleted completed: Bool
     ) {
-        if let currentViewController = pageViewController.viewControllers?.first,
-           let currentIndex = pages.firstIndex(of: currentViewController) {
-            pageControl.currentPage = currentIndex
-        }
+        guard completed,
+              let currentViewController = pageViewController.viewControllers?.first,
+              let currentIndex = pages.firstIndex(of: currentViewController)
+        else { return }
+        
+        pageControl.currentPage = currentIndex
+        analyticsService.report(event: .click, screen: .onboarding, item: .nextPage)
     }
 }
-

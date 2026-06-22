@@ -1,16 +1,17 @@
 import Foundation
+import RswiftResources
 
-final class TrackersFilteringService {
+final class TrackersFilteringService: TrackersFilteringServiceProtocol {
     
     // MARK: - Public Methods
-    func makeSectionsToShow(
+    func makeFilteringResult(
         from categories: [TrackerCategory],
         completedTrackers: [TrackerRecord],
-        pinnedTrackers: [TrackerPin],
         selectedDate: Date,
+        selectedFilter: TrackerFilter,
         searchText: String
-    ) -> [TrackerSection] {
-        let selectedWeekday = convertDateToWeekday(selectedDate)
+    ) -> TrackersFilteringResult {
+        let selectedWeekday = Weekday.convertToWeekday(selectedDate)
         
         let completedTrackerIDsOnSelectedDate = makeCompletedTrackerIDs(
             from: completedTrackers,
@@ -21,40 +22,66 @@ final class TrackersFilteringService {
             from: completedTrackers
         )
         
-        let pinnedTrackerIDsOnSelectedDate = makePinnedTrackerIDs(
-            from: pinnedTrackers,
-            selectedDate: selectedDate
+        let hasTrackersOnSelectedDate = hasTrackersOnSelectedDate(
+            from: categories,
+            selectedDate: selectedDate,
+            completedTrackerIDsOnSelectedDate: completedTrackerIDsOnSelectedDate,
+            completedDaysCountByTrackerID: completedDaysCountByTrackerID
         )
         
         let visibleCategories = makeVisibleCategories(
             from: categories,
             selectedWeekday: selectedWeekday,
+            selectedFilter: selectedFilter,
             completedTrackerIDsOnSelectedDate: completedTrackerIDsOnSelectedDate,
             completedDaysCountByTrackerID: completedDaysCountByTrackerID,
             searchText: searchText
         )
         
         let pinnedTrackersToShow = makePinnedTrackersToShow(
-            from: visibleCategories,
-            pinnedTrackerIDsOnSelectedDate: pinnedTrackerIDsOnSelectedDate
+            from: visibleCategories
         )
         
         let categorySections = makeCategorySectionsToShow(
-            from: visibleCategories,
-            pinnedTrackerIDsOnSelectedDate: pinnedTrackerIDsOnSelectedDate
+            from: visibleCategories
         )
+        
+        let sectionsToShow: [TrackerSection]
         
         if pinnedTrackersToShow.isEmpty {
-            return categorySections
+            sectionsToShow = categorySections
+        } else {
+            let pinnedSection = TrackerSection(
+                title: R.string.localizable.trackersSectionPinned(),
+                trackers: pinnedTrackersToShow,
+                kind: .pinned
+            )
+            
+            sectionsToShow = [pinnedSection] + categorySections
         }
         
-        let pinnedSection = TrackerSection(
-            title: "Закреплённые",
-            trackers: pinnedTrackersToShow,
-            kind: .pinned
+        return TrackersFilteringResult(
+            sectionsToShow: sectionsToShow,
+            completedTrackerIDsOnSelectedDate: completedTrackerIDsOnSelectedDate,
+            completedDaysCountByTrackerID: completedDaysCountByTrackerID,
+            hasTrackersOnSelectedDate: hasTrackersOnSelectedDate
         )
-        
-        return [pinnedSection] + categorySections
+    }
+    
+    func makeSectionsToShow(
+        from categories: [TrackerCategory],
+        completedTrackers: [TrackerRecord],
+        selectedDate: Date,
+        selectedFilter: TrackerFilter,
+        searchText: String
+    ) -> [TrackerSection] {
+        makeFilteringResult(
+            from: categories,
+            completedTrackers: completedTrackers,
+            selectedDate: selectedDate,
+            selectedFilter: selectedFilter,
+            searchText: searchText
+        ).sectionsToShow
     }
     
     func makeCompletedTrackerIDs(
@@ -63,17 +90,6 @@ final class TrackersFilteringService {
     ) -> Set<UUID> {
         Set(
             completedTrackers
-                .filter { $0.date == selectedDate }
-                .map { $0.trackerID }
-        )
-    }
-    
-    func makePinnedTrackerIDs(
-        from pinnedTrackers: [TrackerPin],
-        selectedDate: Date
-    ) -> Set<UUID> {
-        Set(
-            pinnedTrackers
                 .filter { $0.date == selectedDate }
                 .map { $0.trackerID }
         )
@@ -88,10 +104,31 @@ final class TrackersFilteringService {
         ).mapValues { $0.count }
     }
     
+    func hasTrackersOnSelectedDate(
+        from categories: [TrackerCategory],
+        selectedDate: Date,
+        completedTrackerIDsOnSelectedDate: Set<UUID>,
+        completedDaysCountByTrackerID: [UUID: Int]
+    ) -> Bool {
+        let selectedWeekday = Weekday.convertToWeekday(selectedDate)
+        
+        return categories.contains { category in
+            category.trackers.contains { tracker in
+                shouldShowTracker(
+                    tracker,
+                    selectedWeekday: selectedWeekday,
+                    completedTrackerIDsOnSelectedDate: completedTrackerIDsOnSelectedDate,
+                    completedDaysCountByTrackerID: completedDaysCountByTrackerID
+                )
+            }
+        }
+    }
+    
     // MARK: - Helpers
     private func makeVisibleCategories(
         from categories: [TrackerCategory],
         selectedWeekday: Weekday,
+        selectedFilter: TrackerFilter,
         completedTrackerIDsOnSelectedDate: Set<UUID>,
         completedDaysCountByTrackerID: [UUID: Int],
         searchText: String
@@ -104,9 +141,15 @@ final class TrackersFilteringService {
                         selectedWeekday: selectedWeekday,
                         completedTrackerIDsOnSelectedDate: completedTrackerIDsOnSelectedDate,
                         completedDaysCountByTrackerID: completedDaysCountByTrackerID
-                    ) && matchesSearchText(
+                    )
+                    && matchesSearchText(
                         tracker,
                         searchText: searchText
+                    )
+                    && matchesSelectedFilter(
+                        tracker,
+                        completedTrackerIDsOnSelectedDate: completedTrackerIDsOnSelectedDate,
+                        selectedFilter: selectedFilter
                     )
                 }
                 .sorted {
@@ -126,24 +169,22 @@ final class TrackersFilteringService {
     }
     
     private func makePinnedTrackersToShow(
-        from visibleCategories: [TrackerCategory],
-        pinnedTrackerIDsOnSelectedDate: Set<UUID>
+        from visibleCategories: [TrackerCategory]
     ) -> [Tracker] {
         visibleCategories
             .flatMap { $0.trackers }
-            .filter { pinnedTrackerIDsOnSelectedDate.contains($0.id) }
+            .filter { $0.isPinned }
             .sorted {
                 compareTrackersByTitleAndID($0, $1)
             }
     }
     
     private func makeCategorySectionsToShow(
-        from visibleCategories: [TrackerCategory],
-        pinnedTrackerIDsOnSelectedDate: Set<UUID>
+        from visibleCategories: [TrackerCategory]
     ) -> [TrackerSection] {
         visibleCategories.compactMap { category in
             let trackers = category.trackers.filter {
-                !pinnedTrackerIDsOnSelectedDate.contains($0.id)
+                !$0.isPinned
             }
             
             guard !trackers.isEmpty else {
@@ -189,29 +230,6 @@ final class TrackersFilteringService {
         return titleComparison == .orderedAscending
     }
     
-    private func convertDateToWeekday(_ date: Date) -> Weekday {
-        let weekdayNumber = Calendar.current.component(.weekday, from: date)
-        
-        switch weekdayNumber {
-        case 1:
-            return .sunday
-        case 2:
-            return .monday
-        case 3:
-            return .tuesday
-        case 4:
-            return .wednesday
-        case 5:
-            return .thursday
-        case 6:
-            return .friday
-        case 7:
-            return .saturday
-        default:
-            return .monday
-        }
-    }
-    
     private func matchesSearchText(
         _ tracker: Tracker,
         searchText: String
@@ -225,5 +243,24 @@ final class TrackersFilteringService {
         }
         
         return tracker.title.localizedCaseInsensitiveContains(trimmedSearchText)
+    }
+    
+    private func matchesSelectedFilter(
+        _ tracker: Tracker,
+        completedTrackerIDsOnSelectedDate: Set<UUID>,
+        selectedFilter: TrackerFilter
+    ) -> Bool {
+        let isTrackerCompletedOnSelectedDate = completedTrackerIDsOnSelectedDate.contains(tracker.id)
+        
+        switch selectedFilter {
+        case .all, .today:
+            return true
+            
+        case .completed:
+            return isTrackerCompletedOnSelectedDate
+            
+        case .incomplete:
+            return !isTrackerCompletedOnSelectedDate
+        }
     }
 }

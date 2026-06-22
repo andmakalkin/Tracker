@@ -1,14 +1,27 @@
 import UIKit
+import RswiftResources
 
 final class TabBarController: UITabBarController {
     
     // MARK: - Child View Controllers
-    private let trackersViewController = TrackersViewController(
-        storage: Storage(),
-        dataProvider: TrackersDataProvider()
-    )
+    private let trackersViewController: UIViewController
+    private let statisticsViewController: UIViewController
     
-    private let statisticsViewController = StatisticsViewController()
+    // MARK: - Initialization
+    init(
+        trackersViewController: UIViewController,
+        statisticsViewController: UIViewController
+    ) {
+        self.trackersViewController = trackersViewController
+        self.statisticsViewController = statisticsViewController
+        
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        nil
+    }
     
     // MARK: - Lifecycle
     override func viewDidLoad() {
@@ -43,13 +56,13 @@ final class TabBarController: UITabBarController {
     
     private func setupTabBarItems() {
         trackersViewController.tabBarItem = UITabBarItem(
-            title: "Трекеры",
+            title: R.string.localizable.tabTrackers(),
             image: UIImage(resource: .tabBarTrackersActive),
             selectedImage: nil
         )
         
         statisticsViewController.tabBarItem = UITabBarItem(
-            title: "Статистика",
+            title: R.string.localizable.tabStatistics(),
             image: UIImage(resource: .tabBarStatisticsActive),
             selectedImage: nil
         )

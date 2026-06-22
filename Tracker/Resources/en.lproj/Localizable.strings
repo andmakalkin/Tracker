@@ -1,0 +1,81 @@
+"onboarding.page1.label" = "Track only what you want";
+"onboarding.page2.label" = "Even if it’s not liters of water or yoga";
+"onboarding.button.finish" = "Now that’s technology!";
+
+"tab.trackers" = "Trackers";
+"tab.statistics" = "Statistics";
+
+"trackers.title" = "Trackers";
+"trackers.button.filters" = "Filters";
+"trackers.search.placeholder" = "Search";
+"trackers.section.pinned" = "Pinned";
+"trackers.stub.label" = "What would you like to track?";
+"trackers.searchStub.label" = "Nothing found";
+"trackers.alert.deleteConfirm.title" = "Are you sure you want to delete this tracker?";
+
+"trackerFilters.title" = "Filters";
+"trackerFilters.cell.allTrackers" = "All trackers";
+"trackerFilters.cell.trackersForToday" = "Trackers for today";
+"trackerFilters.cell.completed" = "Completed";
+"trackerFilters.cell.incomplete" = "Incomplete";
+
+"statistics.title" = "Statistics";
+"statistics.stub.label" = "Nothing to analyze yet";
+"statistics.card.bestPeriod.title" = "Best period";
+"statistics.card.perfectDays.title" = "Perfect days";
+"statistics.card.completedTrackers.title" = "Trackers completed";
+"statistics.card.averageValue.title" = "Daily average";
+
+"trackerTypeSelection.title" = "Create tracker";
+"trackerTypeSelection.button.regular" = "Habit";
+"trackerTypeSelection.button.irregular" = "Irregular event";
+
+"trackerConfiguration.title.newRegular" = "New habit";
+"trackerConfiguration.title.newIrregular" = "New irregular event";
+"trackerConfiguration.title.editRegular" = "Edit habit";
+"trackerConfiguration.title.editIrregular" = "Edit irregular event";
+"trackerConfiguration.textfield.placeholder" = "Enter tracker name";
+"trackerConfiguration.cell.category" = "Category";
+"trackerConfiguration.cell.schedule" = "Schedule";
+"trackerConfiguration.label.emoji" = "Emoji";
+"trackerConfiguration.label.color" = "Color";
+"trackerConfiguration.button.create" = "Create";
+"trackerConfiguration.button.save" = "Save";
+
+"scheduleSelection.title" = "Schedule";
+"scheduleSelection.button.done" = "Done";
+
+"categorySelection.title" = "Category";
+"categorySelection.button.newCategory" = "Add category";
+"categorySelection.stub.label" = "Habits and events\ncan be grouped by meaning";
+"categorySelection.alert.deleteConfirm.title" = "Are you sure you don’t need this category?";
+
+"categoryConfiguration.title.new" = "New category";
+"categoryConfiguration.title.edit" = "Edit category";
+"categoryConfiguration.textfield.placeholder" = "Enter category name";
+"categoryConfiguration.button.save" = "Done";
+
+"global.textfield.charLimitWarning" = "Character limit: %d";
+
+"global.button.pin" = "Pin";
+"global.button.unpin" = "Unpin";
+"global.button.edit" = "Edit";
+"global.button.delete" = "Delete";
+"global.button.cancel" = "Cancel";
+
+"global.day.monday" = "Monday";
+"global.day.tuesday" = "Tuesday";
+"global.day.wednesday" = "Wednesday";
+"global.day.thursday" = "Thursday";
+"global.day.friday" = "Friday";
+"global.day.saturday" = "Saturday";
+"global.day.sunday" = "Sunday";
+"global.day.daily" = "Every day";
+
+"global.day.monday.short" = "Mon";
+"global.day.tuesday.short" = "Tue";
+"global.day.wednesday.short" = "Wed";
+"global.day.thursday.short" = "Thu";
+"global.day.friday.short" = "Fri";
+"global.day.saturday.short" = "Sat";
+"global.day.sunday.short" = "Sun";

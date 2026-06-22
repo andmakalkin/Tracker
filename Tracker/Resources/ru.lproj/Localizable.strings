@@ -1,0 +1,81 @@
+"onboarding.page1.label" = "Отслеживайте только то, что хотите";
+"onboarding.page2.label" = "Даже если это не литры воды и йога";
+"onboarding.button.finish" = "Вот это технологии!";
+
+"tab.trackers" = "Трекеры";
+"tab.statistics" = "Статистика";
+
+"trackers.title" = "Трекеры";
+"trackers.button.filters" = "Фильтры";
+"trackers.search.placeholder" = "Поиск";
+"trackers.section.pinned" = "Закреплённые";
+"trackers.stub.label" = "Что будем отслеживать?";
+"trackers.searchStub.label" = "Ничего не найдено";
+"trackers.alert.deleteConfirm.title" = "Уверены что хотите удалить трекер?";
+
+"trackerFilters.title" = "Фильтры";
+"trackerFilters.cell.allTrackers" = "Все трекеры";
+"trackerFilters.cell.trackersForToday" = "Трекеры на сегодня";
+"trackerFilters.cell.completed" = "Завершенные";
+"trackerFilters.cell.incomplete" = "Незавершенные";
+
+"statistics.title" = "Статистика";
+"statistics.stub.label" = "Анализировать пока нечего";
+"statistics.card.bestPeriod.title" = "Лучший период";
+"statistics.card.perfectDays.title" = "Идеальные дни";
+"statistics.card.completedTrackers.title" = "Трекеров завершено";
+"statistics.card.averageValue.title" = "Среднее значение";
+
+"trackerTypeSelection.title" = "Создание трекера";
+"trackerTypeSelection.button.regular" = "Привычка";
+"trackerTypeSelection.button.irregular" = "Нерегулярное событие";
+
+"trackerConfiguration.title.newRegular" = "Новая привычка";
+"trackerConfiguration.title.newIrregular" = "Новое нерегулярное событие";
+"trackerConfiguration.title.editRegular" = "Редактирование привычки";
+"trackerConfiguration.title.editIrregular" = "Редактирование нерегулярного события";
+"trackerConfiguration.textfield.placeholder" = "Введите название трекера";
+"trackerConfiguration.cell.category" = "Категория";
+"trackerConfiguration.cell.schedule" = "Расписание";
+"trackerConfiguration.label.emoji" = "Emoji";
+"trackerConfiguration.label.color" = "Цвет";
+"trackerConfiguration.button.create" = "Создать";
+"trackerConfiguration.button.save" = "Сохранить";
+
+"scheduleSelection.title" = "Расписание";
+"scheduleSelection.button.done" = "Готово";
+
+"categorySelection.title" = "Категория";
+"categorySelection.button.newCategory" = "Добавить категорию";
+"categorySelection.stub.label" = "Привычки и события можно\nобъединить по смыслу";
+"categorySelection.alert.deleteConfirm.title" = "Эта категория точно не нужна?";
+
+"categoryConfiguration.title.new" = "Новая категория";
+"categoryConfiguration.title.edit" = "Редактирование категории";
+"categoryConfiguration.textfield.placeholder" = "Введите название категории";
+"categoryConfiguration.button.save" = "Готово";
+
+"global.textfield.charLimitWarning" = "Ограничение %d символов";
+
+"global.button.pin" = "Закрепить";
+"global.button.unpin" = "Открепить";
+"global.button.edit" = "Редактировать";
+"global.button.delete" = "Удалить";
+"global.button.cancel" = "Отменить";
+
+"global.day.monday" = "Понедельник";
+"global.day.tuesday" = "Вторник";
+"global.day.wednesday" = "Среда";
+"global.day.thursday" = "Четверг";
+"global.day.friday" = "Пятница";
+"global.day.saturday" = "Суббота";
+"global.day.sunday" = "Воскресенье";
+"global.day.daily" = "Каждый день";
+
+"global.day.monday.short" = "Пн";
+"global.day.tuesday.short" = "Вт";
+"global.day.wednesday.short" = "Ср";
+"global.day.thursday.short" = "Чт";
+"global.day.friday.short" = "Пт";
+"global.day.saturday.short" = "Сб";
+"global.day.sunday.short" = "Вс";

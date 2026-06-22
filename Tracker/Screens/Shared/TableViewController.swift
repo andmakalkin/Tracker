@@ -1,12 +1,14 @@
 import UIKit
+import RswiftResources
 
 final class TableViewController: UIViewController {
     
     // MARK: - Types
     enum RenderMode {
-        case addingTrackerViewController
-        case addingScheduleViewController
-        case addingCategoryViewController
+        case trackerConfigurationViewController
+        case scheduleSelectionViewController
+        case categorySelectionViewController
+        case trackerFiltersViewController
     }
     
     // MARK: - Delegate
@@ -35,6 +37,7 @@ final class TableViewController: UIViewController {
     private var heightConstraint: NSLayoutConstraint?
     
     // MARK: - Initialization
+    // Для case .trackerConfigurationViewController
     init(renderMode: RenderMode, titlesAndDescriptions: [(String, String?)]) {
         self.renderMode = renderMode
         self.titlesAndDescriptions = titlesAndDescriptions
@@ -42,6 +45,7 @@ final class TableViewController: UIViewController {
         super.init(nibName: nil, bundle: nil)
     }
     
+    // Для case .scheduleSelectionViewController
     init(renderMode: RenderMode, titles: [String], switchStates: [Bool]) {
         self.renderMode = renderMode
         self.titlesAndDescriptions = titles.map { ($0, nil) }
@@ -50,6 +54,7 @@ final class TableViewController: UIViewController {
         super.init(nibName: nil, bundle: nil)
     }
     
+    // Для case .categorySelectionViewController и .trackerFiltersViewController
     init(renderMode: RenderMode, titles: [String]) {
         self.renderMode = renderMode
         self.titlesAndDescriptions = titles.map { ($0, nil) }
@@ -131,14 +136,14 @@ final class TableViewController: UIViewController {
         let item = titlesAndDescriptions[indexPath.row]
         
         switch renderMode {
-        case .addingTrackerViewController:
+        case .trackerConfigurationViewController:
             return TableViewControllerCell.Model(
                 title: item.0,
                 description: item.1,
                 accessory: .navigation
             )
             
-        case .addingScheduleViewController:
+        case .scheduleSelectionViewController:
             let switchState = switchStates?.indices.contains(indexPath.row) == true
                 ? switchStates?[indexPath.row] ?? false
                 : false
@@ -149,7 +154,7 @@ final class TableViewController: UIViewController {
                 accessory: .switcher(isOn: switchState)
             )
             
-        case .addingCategoryViewController:
+        case .categorySelectionViewController, .trackerFiltersViewController:
             return TableViewControllerCell.Model(
                 title: item.0,
                 description: nil,
@@ -160,12 +165,17 @@ final class TableViewController: UIViewController {
     
     // MARK: - Context Menu Configuration
     private func makeMenuActions(for indexPath: IndexPath) -> UIMenu {
-        let editAction = UIAction(title: "Редактировать") { [weak self] _ in
+        let editAction = UIAction(
+            title: R.string.localizable.globalButtonEdit()
+        ) { [weak self] _ in
             guard let self else { return }
             self.delegate?.didTapEdit(at: indexPath.row)
         }
         
-        let deleteAction = UIAction(title: "Удалить", attributes: .destructive) { [weak self] _ in
+        let deleteAction = UIAction(
+            title: R.string.localizable.globalButtonDelete(),
+            attributes: .destructive
+        ) { [weak self] _ in
             guard let self else { return }
             self.delegate?.didTapDelete(at: indexPath.row)
         }
@@ -207,14 +217,13 @@ extension TableViewController: UITableViewDelegate {
         didSelectRowAt indexPath: IndexPath
     ) {
         switch renderMode {
-        case .addingTrackerViewController:
-            let title = titlesAndDescriptions[indexPath.row].0
-            delegate?.didSelectRowAt(indexPath.row, title: title)
+        case .trackerConfigurationViewController:
+            delegate?.didSelectRowAt(indexPath.row)
             
-        case .addingScheduleViewController:
+        case .scheduleSelectionViewController:
             return
             
-        case .addingCategoryViewController:
+        case .categorySelectionViewController:
             let oldSelectedIndexPath = selectedIndexPath
             selectedIndexPath = indexPath
             
@@ -229,8 +238,10 @@ extension TableViewController: UITableViewDelegate {
                 tableView.reloadRows(at: indexPathsToReload, with: .none)
             }
             
-            let title = titlesAndDescriptions[indexPath.row].0
-            delegate?.didSelectRowAt(indexPath.row, title: title)
+            delegate?.didSelectRowAt(indexPath.row)
+            
+        case .trackerFiltersViewController:
+            delegate?.didSelectRowAt(indexPath.row)
         }
     }
     
@@ -239,7 +250,7 @@ extension TableViewController: UITableViewDelegate {
         contextMenuConfigurationForRowAt indexPath: IndexPath,
         point: CGPoint
     ) -> UIContextMenuConfiguration? {
-        guard renderMode == .addingCategoryViewController else { return nil }
+        guard renderMode == .categorySelectionViewController else { return nil }
         
         contextMenuIndexPath = indexPath
         
@@ -297,10 +308,10 @@ extension TableViewController: UITableViewDataSource {
             withIdentifier: TableViewControllerCell.reuseIdentifier,
             for: indexPath
         ) as? TableViewControllerCell else {
-            print(
-                "❌ [TableViewController] cellForRowAt: "
-                + "не удалось получить TableViewControllerCell"
+            AppLogger.tableViewController.failure(
+                "не удалось получить ячейку TableViewControllerCell"
             )
+
             return UITableViewCell()
         }
         
@@ -321,10 +332,10 @@ extension TableViewController: TableViewControllerCellDelegateProtocol {
     
     func didChangeSwitcherValue(at cell: TableViewControllerCell, newValue: Bool) {
         guard let indexPath = tableView.indexPath(for: cell) else {
-            print(
-                "❌ [TableViewController] didChangeSwitcherValue: "
-                + "не удалось получить indexPath для ячейки"
+            AppLogger.tableViewController.failure(
+                "не удалось получить indexPath для ячейки"
             )
+
             return
         }
         
