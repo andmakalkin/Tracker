@@ -13,7 +13,6 @@ final class TrackersDataProvider: NSObject, TrackersDataProviderProtocol {
     // MARK: - Data
     private(set) var categories = [TrackerCategory]()
     private(set) var completedTrackers = [TrackerRecord]()
-    private(set) var pinnedTrackers = [TrackerPin]()
     
     private lazy var trackerCategoryFetchedResultsController: NSFetchedResultsController<TrackerCategoryCoreData> = {
         let fetchRequest = TrackerCategoryCoreData.fetchRequest()
@@ -78,27 +77,6 @@ final class TrackersDataProvider: NSObject, TrackersDataProviderProtocol {
         return fetchedResultsController
     }()
     
-    private lazy var trackerPinFetchedResultsController: NSFetchedResultsController<TrackerPinCoreData> = {
-        let fetchRequest = TrackerPinCoreData.fetchRequest()
-        fetchRequest.sortDescriptors = [
-            NSSortDescriptor(
-                key: #keyPath(TrackerPinCoreData.date),
-                ascending: true
-            ),
-        ]
-        
-        let fetchedResultsController = NSFetchedResultsController(
-            fetchRequest: fetchRequest,
-            managedObjectContext: context,
-            sectionNameKeyPath: nil,
-            cacheName: nil
-        )
-        
-        fetchedResultsController.delegate = self
-        
-        return fetchedResultsController
-    }()
-    
     // MARK: - Initialization
     init(
         context: NSManagedObjectContext = CoreDataStack.shared.context,
@@ -118,14 +96,12 @@ final class TrackersDataProvider: NSObject, TrackersDataProviderProtocol {
             try trackerCategoryFetchedResultsController.performFetch()
             try trackerFetchedResultsController.performFetch()
             try trackerRecordFetchedResultsController.performFetch()
-            try trackerPinFetchedResultsController.performFetch()
             try updateCategories()
             try updateCompletedTrackers()
-            try updatePinnedTrackers()
         } catch {
-            assertionFailure(
-                "❌ [TrackersDataProvider] performFetch: "
-                + "не удалось загрузить данные: \(error)"
+            AppLogger.trackersDataProvider.failure(
+                "не удалось загрузить данные",
+                error: error
             )
         }
     }
@@ -143,14 +119,6 @@ final class TrackersDataProvider: NSObject, TrackersDataProviderProtocol {
         
         completedTrackers = try trackerRecordEntities.map {
             try mapper.makeTrackerRecord(from: $0)
-        }
-    }
-    
-    private func updatePinnedTrackers() throws {
-        let trackerPinEntities = trackerPinFetchedResultsController.fetchedObjects ?? []
-        
-        pinnedTrackers = try trackerPinEntities.map {
-            try mapper.makeTrackerPin(from: $0)
         }
     }
 }
@@ -176,13 +144,11 @@ extension TrackersDataProvider: NSFetchedResultsControllerDelegate {
                 try updateCompletedTrackers()
                 delegate?.completedTrackersDidUpdate()
             }
-            
-            if controller === trackerPinFetchedResultsController {
-                try updatePinnedTrackers()
-                delegate?.pinnedTrackersDidUpdate()
-            }
         } catch {
-            print("❌ [TrackersDataProvider] controllerDidChangeContent: \(error)")
+            AppLogger.trackersDataProvider.failure(
+                "не удалось загрузить данные",
+                error: error
+            )
         }
     }
 }

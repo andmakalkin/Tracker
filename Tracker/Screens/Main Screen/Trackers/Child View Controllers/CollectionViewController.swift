@@ -1,4 +1,5 @@
 import UIKit
+import RswiftResources
 
 final class CollectionViewController: UIViewController {
     
@@ -15,13 +16,15 @@ final class CollectionViewController: UIViewController {
     var sectionsToShow = [TrackerSection]()
     
     // MARK: - Configuration
-    private let interitemSpacing: CGFloat = 9
+    // Добавлен оверскролл из-за кнопки "Фильтры".
     private let contentInset = UIEdgeInsets(
         top: 24,
         left: 16,
-        bottom: 24,
+        bottom: 48,
         right: 16
     )
+    
+    private let interitemSpacing: CGFloat = 9
     
     // MARK: - Lifecycle
     override func viewDidLoad() {
@@ -89,7 +92,6 @@ final class CollectionViewController: UIViewController {
         
         let tracker = sectionsToShow[indexPath.section].trackers[indexPath.row]
         let isCompleted = delegate.isTrackerCompletedOnSelectedDate(tracker)
-        let isPinned = delegate.isTrackerPinnedOnSelectedDate(tracker)
         let counterText = delegate.completedDaysText(for: tracker)
         
         cell.configure(
@@ -98,28 +100,35 @@ final class CollectionViewController: UIViewController {
             counterText: counterText,
             color: tracker.color,
             isCompleted: isCompleted,
-            isPinned: isPinned
+            isPinned: tracker.isPinned
         )
     }
     
     // MARK: - Context Menu Configuration
     private func makeMenuActions(for indexPath: IndexPath) -> UIMenu {
         let tracker = sectionsToShow[indexPath.section].trackers[indexPath.row]
+        let pinActionTitle = tracker.isPinned
+        ? R.string.localizable.globalButtonUnpin()
+        : R.string.localizable.globalButtonPin()
         
-        let sectionKind = sectionsToShow[indexPath.section].kind
-        let pinActionTitle = sectionKind == .pinned ? "Открепить" : "Закрепить"
-        
-        let pinAction = UIAction(title: pinActionTitle) { [weak self] _ in
+        let pinAction = UIAction(
+            title: pinActionTitle
+        ) { [weak self] _ in
             guard let self else { return }
             self.delegate?.didTapPin(tracker: tracker)
         }
         
-        let editAction = UIAction(title: "Редактировать") { [weak self] _ in
+        let editAction = UIAction(
+            title: R.string.localizable.globalButtonEdit()
+        ) { [weak self] _ in
             guard let self else { return }
             self.delegate?.didTapEdit(tracker: tracker)
         }
         
-        let deleteAction = UIAction(title: "Удалить", attributes: .destructive) { [weak self] _ in
+        let deleteAction = UIAction(
+            title: R.string.localizable.globalButtonDelete(),
+            attributes: .destructive
+        ) { [weak self] _ in
             guard let self else { return }
             self.delegate?.didTapDelete(tracker: tracker)
         }
@@ -132,7 +141,7 @@ final class CollectionViewController: UIViewController {
         
         let parameters = UIPreviewParameters()
         parameters.backgroundColor = targetView.backgroundColor ?? .clear
-
+        
         return UITargetedPreview(view: targetView, parameters: parameters)
     }
 }
@@ -159,7 +168,10 @@ extension CollectionViewController: UICollectionViewDataSource {
             withReuseIdentifier: CollectionViewCell.reuseIdentifier,
             for: indexPath
         ) as? CollectionViewCell else {
-            print("\n❌ [CollectionViewController] cellForItemAt: не удалось получить CollectionViewCell")
+            AppLogger.collectionViewController.failure(
+                "не удалось получить CollectionViewCell"
+            )
+            
             return UICollectionViewCell()
         }
         
@@ -180,7 +192,10 @@ extension CollectionViewController: UICollectionViewDataSource {
             withReuseIdentifier: CollectionViewControllerSupplementaryView.reuseIdentifier,
             for: indexPath
         ) as? CollectionViewControllerSupplementaryView else {
-            print("\n❌ [CollectionViewController] viewForSupplementaryElementOfKind: не удалось получить CollectionViewControllerSupplementaryView")
+            AppLogger.collectionViewController.failure(
+                "не удалось получить CollectionViewControllerSupplementaryView"
+            )
+            
             return UICollectionReusableView()
         }
         
@@ -295,7 +310,10 @@ extension CollectionViewController: CollectionViewCellDelegateProtocol {
     
     func completeButtonDidTap(cell: CollectionViewCell) {
         guard let indexPath = collectionView.indexPath(for: cell) else {
-            print("\n❌ [CollectionViewController] completeButtonDidTap: не удалось получить indexPath для ячейки")
+            AppLogger.collectionViewController.failure(
+                "не удалось получить indexPath для ячейки"
+            )
+            
             return
         }
         

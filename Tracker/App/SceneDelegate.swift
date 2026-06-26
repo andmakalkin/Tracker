@@ -9,17 +9,15 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         options connectionOptions: UIScene.ConnectionOptions
     ) {
         guard let windowScene = scene as? UIWindowScene else { return }
-        let window = UIWindow(windowScene: windowScene)
         
+        let window = UIWindow(windowScene: windowScene)
+        let screenFactory = AppScreenFactory()
         let initialViewController: UIViewController
         
         if UserDefaults.standard.bool(forKey: UserDefaultsKey.didShowOnboarding) {
-            initialViewController = TabBarController()
+            initialViewController = screenFactory.makeTabBarController()
         } else {
-            initialViewController = OnboardingViewController(
-                transitionStyle: .scroll,
-                navigationOrientation: .horizontal
-            )
+            initialViewController = screenFactory.makeOnboardingViewController()
         }
         
         window.rootViewController = initialViewController

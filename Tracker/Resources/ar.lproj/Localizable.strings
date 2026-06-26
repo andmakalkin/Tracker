@@ -1,0 +1,81 @@
+"onboarding.page1.label" = "تتبع فقط ما تريد";
+"onboarding.page2.label" = "حتى لو لم تكن لترات من الماء أو يوغا";
+"onboarding.button.finish" = "يا لها من تقنية!";
+
+"tab.trackers" = "المتتبعات";
+"tab.statistics" = "الإحصائيات";
+
+"trackers.title" = "المتتبعات";
+"trackers.button.filters" = "الفلاتر";
+"trackers.search.placeholder" = "بحث";
+"trackers.section.pinned" = "المثبتة";
+"trackers.stub.label" = "ما الذي تريد تتبعه؟";
+"trackers.searchStub.label" = "لم يتم العثور على نتائج";
+"trackers.alert.deleteConfirm.title" = "هل أنت متأكد من حذف هذا المتتبع؟";
+
+"trackerFilters.title" = "الفلاتر";
+"trackerFilters.cell.allTrackers" = "كل المتتبعات";
+"trackerFilters.cell.trackersForToday" = "متتبعات اليوم";
+"trackerFilters.cell.completed" = "المكتملة";
+"trackerFilters.cell.incomplete" = "غير المكتملة";
+
+"statistics.title" = "الإحصائيات";
+"statistics.stub.label" = "لا شيء للتحليل بعد";
+"statistics.card.bestPeriod.title" = "أفضل فترة";
+"statistics.card.perfectDays.title" = "الأيام المثالية";
+"statistics.card.completedTrackers.title" = "المتتبعات المكتملة";
+"statistics.card.averageValue.title" = "المتوسط اليومي";
+
+"trackerTypeSelection.title" = "إنشاء متتبع";
+"trackerTypeSelection.button.regular" = "عادة";
+"trackerTypeSelection.button.irregular" = "حدث غير منتظم";
+
+"trackerConfiguration.title.newRegular" = "عادة جديدة";
+"trackerConfiguration.title.newIrregular" = "حدث جديد غير منتظم";
+"trackerConfiguration.title.editRegular" = "تعديل العادة";
+"trackerConfiguration.title.editIrregular" = "تعديل الحدث غير المنتظم";
+"trackerConfiguration.textfield.placeholder" = "أدخل اسم المتتبع";
+"trackerConfiguration.cell.category" = "الفئة";
+"trackerConfiguration.cell.schedule" = "الجدول";
+"trackerConfiguration.label.emoji" = "إيموجي";
+"trackerConfiguration.label.color" = "اللون";
+"trackerConfiguration.button.create" = "إنشاء";
+"trackerConfiguration.button.save" = "حفظ";
+
+"scheduleSelection.title" = "الجدول";
+"scheduleSelection.button.done" = "تم";
+
+"categorySelection.title" = "الفئة";
+"categorySelection.button.newCategory" = "إضافة فئة";
+"categorySelection.stub.label" = "يمكن تجميع العادات والأحداث\nحسب الموضوع";
+"categorySelection.alert.deleteConfirm.title" = "هل أنت متأكد أنك لم تعد بحاجة إلى هذه الفئة؟";
+
+"categoryConfiguration.title.new" = "فئة جديدة";
+"categoryConfiguration.title.edit" = "تعديل الفئة";
+"categoryConfiguration.textfield.placeholder" = "أدخل اسم الفئة";
+"categoryConfiguration.button.save" = "تم";
+
+"global.textfield.charLimitWarning" = "الحد الأقصى: %d حرفًا";
+
+"global.button.pin" = "تثبيت";
+"global.button.unpin" = "إلغاء التثبيت";
+"global.button.edit" = "تعديل";
+"global.button.delete" = "حذف";
+"global.button.cancel" = "إلغاء";
+
+"global.day.monday" = "الاثنين";
+"global.day.tuesday" = "الثلاثاء";
+"global.day.wednesday" = "الأربعاء";
+"global.day.thursday" = "الخميس";
+"global.day.friday" = "الجمعة";
+"global.day.saturday" = "السبت";
+"global.day.sunday" = "الأحد";
+"global.day.daily" = "كل يوم";
+
+"global.day.monday.short" = "اثن";
+"global.day.tuesday.short" = "ثلا";
+"global.day.wednesday.short" = "أرب";
+"global.day.thursday.short" = "خمي";
+"global.day.friday.short" = "جمع";
+"global.day.saturday.short" = "سبت";
+"global.day.sunday.short" = "أحد";

@@ -9,7 +9,6 @@ final class Storage {
     private let trackerStore: TrackerStoreProtocol
     private let trackerCategoryStore: TrackerCategoryStoreProtocol
     private let trackerRecordStore: TrackerRecordStoreProtocol
-    private let trackerPinStore: TrackerPinStoreProtocol
     
     // MARK: - Initialization
     convenience init() {
@@ -41,11 +40,6 @@ final class Storage {
             context: context,
             entityProvider: entityProvider
         )
-        
-        trackerPinStore = TrackerPinStore(
-            context: context,
-            entityProvider: entityProvider
-        )
     }
 }
 
@@ -60,6 +54,13 @@ extension Storage: StorageProtocol {
         try trackerStore.updateTracker(tracker, in: category)
     }
     
+    func updateTrackerPinState(trackerID: UUID, isPinned: Bool) throws {
+        try trackerStore.updateTrackerPinState(
+            trackerID: trackerID,
+            isPinned: isPinned
+        )
+    }
+    
     func deleteTracker(_ tracker: Tracker) throws {
         try trackerStore.deleteTracker(tracker)
     }
@@ -72,10 +73,7 @@ extension Storage: StorageProtocol {
         try trackerCategoryStore.deleteTrackerCategory(trackerCategory)
     }
     
-    func updateTrackerCategory(
-        _ trackerCategory: TrackerCategory,
-        newTitle: String
-    ) throws {
+    func updateTrackerCategory(_ trackerCategory: TrackerCategory, newTitle: String) throws {
         try trackerCategoryStore.updateTrackerCategory(
             trackerCategory,
             newTitle: newTitle
@@ -90,10 +88,7 @@ extension Storage: StorageProtocol {
         try trackerStore.fetchTrackerCategory(for: tracker)
     }
     
-    func categoryExists(
-        with title: String,
-        excluding category: TrackerCategory?
-    ) throws -> Bool {
+    func categoryExists(with title: String, excluding category: TrackerCategory?) throws -> Bool {
         try trackerCategoryStore.categoryExists(
             with: title,
             excluding: category
@@ -108,11 +103,7 @@ extension Storage: StorageProtocol {
         try trackerRecordStore.deleteTrackerRecord(trackerRecord)
     }
     
-    func addTrackerPin(_ trackerPin: TrackerPin) throws {
-        try trackerPinStore.addTrackerPin(trackerPin)
-    }
-    
-    func deleteTrackerPin(_ trackerPin: TrackerPin) throws {
-        try trackerPinStore.deleteTrackerPin(trackerPin)
+    func fetchTrackerRecordsCount(for trackerID: UUID) throws -> Int {
+        try trackerRecordStore.fetchTrackerRecordsCount(for: trackerID)
     }
 }

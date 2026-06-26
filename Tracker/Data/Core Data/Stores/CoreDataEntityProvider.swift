@@ -8,7 +8,6 @@ final class CoreDataEntityProvider {
         case categoryNotFound
         case trackerNotFound
         case trackerRecordNotFound
-        case trackerPinNotFound
     }
     
     // MARK: - Dependencies
@@ -73,28 +72,5 @@ final class CoreDataEntityProvider {
         }
         
         return trackerRecord
-    }
-    
-    func fetchTrackerPin(
-        for trackerID: UUID,
-        on date: Date
-    ) throws -> TrackerPinCoreData {
-        let tracker = try fetchTracker(with: trackerID)
-        
-        let request = TrackerPinCoreData.fetchRequest()
-        request.predicate = NSPredicate(
-            format: "%K == %@ AND %K == %@",
-            #keyPath(TrackerPinCoreData.tracker),
-            tracker,
-            #keyPath(TrackerPinCoreData.date),
-            date as NSDate
-        )
-        request.fetchLimit = 1
-        
-        guard let trackerPin = try context.fetch(request).first else {
-            throw CoreDataEntityProviderError.trackerPinNotFound
-        }
-        
-        return trackerPin
     }
 }

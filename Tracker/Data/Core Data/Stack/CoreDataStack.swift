@@ -21,7 +21,10 @@ final class CoreDataStack {
         
         persistentContainer.loadPersistentStores { _, error in
             if let error = error as NSError? {
-                print("❌ [CoreDataStack] persistentContainer: \(error), \(error.userInfo)")
+                AppLogger.coreDataStack.failure(
+                    "не удалось загрузить persistent stores для контейнера \(Self.persistentContainerName)",
+                    error: error
+                )
             }
         }
     }

@@ -42,7 +42,8 @@ extension TrackerRecordStore: TrackerRecordStoreProtocol {
         trackerRecordEntity.date = trackerRecord.date
         
         try context.saveContextIfNeeded()
-        print("\n✅ [TrackerRecordStore] addTrackerRecord: добавлена отметка выполнения")
+        
+        AppLogger.trackerRecordStore.success("добавлена запись о выполнении")
     }
     
     func deleteTrackerRecord(_ trackerRecord: TrackerRecord) throws {
@@ -53,7 +54,23 @@ extension TrackerRecordStore: TrackerRecordStoreProtocol {
         
         context.delete(trackerRecordEntity)
         try context.saveContextIfNeeded()
-        print("\n✅ [TrackerRecordStore] deleteTrackerRecord: удалена отметка выполнения")
+        
+        AppLogger.trackerRecordStore.success("удалена запись о выполнении")
+    }
+    
+    func fetchTrackerRecordsCount(for trackerID: UUID) throws -> Int {
+        let trackerEntity = try entityProvider.fetchTracker(with: trackerID)
+        
+        let request = TrackerRecordCoreData.fetchRequest()
+        request.predicate = NSPredicate(
+            format: "%K = %@",
+            #keyPath(TrackerRecordCoreData.tracker),
+            trackerEntity
+        )
+        
+        let count = try context.count(for: request)
+        
+        return count
     }
 }
 

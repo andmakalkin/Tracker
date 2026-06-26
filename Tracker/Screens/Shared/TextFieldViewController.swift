@@ -1,4 +1,5 @@
 import UIKit
+import RswiftResources
 
 final class TextFieldViewController: UIViewController {
     
@@ -86,6 +87,12 @@ final class TextFieldViewController: UIViewController {
         textField.text = inputText
         textField.textColor = .ypBlack
         textField.backgroundColor = .ypBackground
+        textField.font = UIFont.systemFont(ofSize: 17, weight: .regular)
+        textField.semanticContentAttribute = .unspecified
+        textField.clearButtonMode = .whileEditing
+        textField.keyboardType = .default
+        textField.returnKeyType = .go
+        
         textField.attributedPlaceholder = NSAttributedString(
             string: placeholderText,
             attributes: [
@@ -94,9 +101,14 @@ final class TextFieldViewController: UIViewController {
             ]
         )
         
-        textField.clearButtonMode = .whileEditing
-        textField.keyboardType = .default
-        textField.returnKeyType = .go
+        switch view.effectiveUserInterfaceLayoutDirection {
+        case .leftToRight:
+            textField.textAlignment = .left
+        case .rightToLeft:
+            textField.textAlignment = .right
+        default:
+            textField.textAlignment = .natural
+        }
         
         let paddingView = UIView(
             frame: CGRect(
@@ -109,7 +121,6 @@ final class TextFieldViewController: UIViewController {
         
         textField.leftView = paddingView
         textField.leftViewMode = .always
-        
         textField.layer.cornerRadius = 16
         textField.layer.masksToBounds = true
         
@@ -123,7 +134,7 @@ final class TextFieldViewController: UIViewController {
     }
     
     private func setupWarningLabelContainerView() {
-        warningLabel.text = "Ограничение \(maxCharacters) символов"
+        warningLabel.text = R.string.localizable.globalTextfieldCharLimitWarning(maxCharacters)
         warningLabel.textColor = .ypRed
         warningLabel.font = UIFont.systemFont(ofSize: 17, weight: .regular)
         warningLabel.textAlignment = .center
@@ -153,16 +164,43 @@ final class TextFieldViewController: UIViewController {
     // MARK: - Actions
     @objc private func textDidChange() {
         inputText = textField.text ?? ""
-        warningLabelContainerView.isHidden = inputText.count <= maxCharacters
-        
         delegate?.didChangeInputText(inputText)
     }
     
     // MARK: - Public Methods
     func finishInputEditing() {
         view.endEditing(true)
-        warningLabelContainerView.isHidden = true
+        setWarningLabelHidden(true)
         delegate?.didFinishInputEditing(inputText)
+    }
+    
+    // MARK: - Content State
+    private func setWarningLabelHidden(_ isHidden: Bool) {
+        guard warningLabelContainerView.isHidden != isHidden else {
+            return
+        }
+        
+        if isHidden {
+            UIView.animate(
+                withDuration: 0.25,
+                delay: 0,
+                options: [.curveEaseInOut]
+            ) {
+                self.warningLabelContainerView.alpha = 0
+                self.warningLabelContainerView.isHidden = true
+                self.view.layoutIfNeeded()
+            }
+        } else {
+            UIView.animate(
+                withDuration: 0.25,
+                delay: 0,
+                options: [.curveEaseInOut]
+            ) {
+                self.warningLabelContainerView.alpha = 1
+                self.warningLabelContainerView.isHidden = false
+                self.view.layoutIfNeeded()
+            }
+        }
     }
     
     // MARK: - Helpers
@@ -183,7 +221,7 @@ final class TextFieldViewController: UIViewController {
         )
         
         let isUnderLimit = updatedText.count <= maxCharacters
-        warningLabelContainerView.isHidden = isUnderLimit
+        setWarningLabelHidden(isUnderLimit)
         
         return isUnderLimit
     }

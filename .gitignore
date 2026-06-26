@@ -85,6 +85,9 @@ fastlane/test_output
 
 iOSInjectionProject/
 
+# R.swift generated file
+R.generated.swift
+
 ### Xcode ###
 
 ## Xcode 8 and earlier

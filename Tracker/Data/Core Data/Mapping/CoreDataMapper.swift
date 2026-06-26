@@ -7,11 +7,12 @@ final class CoreDataMapper {
         case trackerMappingFailed
         case categoryMappingFailed
         case trackerRecordMappingFailed
-        case trackerPinMappingFailed
     }
     
     // MARK: - Public Methods
-    func makeTracker(from trackerEntity: TrackerCoreData) throws -> Tracker {
+    func makeTracker(
+        from trackerEntity: TrackerCoreData
+    ) throws -> Tracker {
         guard
             let trackerID = trackerEntity.trackerID,
             let title = trackerEntity.title,
@@ -27,7 +28,8 @@ final class CoreDataMapper {
             title: title,
             color: color,
             emoji: emoji,
-            schedule: schedule
+            schedule: schedule,
+            isPinned: trackerEntity.isPinned
         )
     }
     
@@ -64,22 +66,6 @@ final class CoreDataMapper {
         }
         
         return TrackerRecord(
-            trackerID: trackerID,
-            date: date
-        )
-    }
-    
-    func makeTrackerPin(
-        from trackerPinEntity: TrackerPinCoreData
-    ) throws -> TrackerPin {
-        guard
-            let date = trackerPinEntity.date,
-            let trackerID = trackerPinEntity.tracker?.trackerID
-        else {
-            throw CoreDataMapperError.trackerPinMappingFailed
-        }
-        
-        return TrackerPin(
             trackerID: trackerID,
             date: date
         )

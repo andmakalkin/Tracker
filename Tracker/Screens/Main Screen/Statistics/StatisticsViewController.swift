@@ -1,21 +1,62 @@
 import UIKit
+import RswiftResources
 
 final class StatisticsViewController: UIViewController {
+    
+    // MARK: - Dependencies
+    private let viewModel: StatisticsViewModel
+    private let analyticsService: AnalyticsServiceProtocol
     
     // MARK: - UI Elements
     private lazy var titleLabel = UILabel()
 
-    private lazy var containerView = UIView()
+    private lazy var scrollView = UIScrollView()
+    private lazy var contentStackView = UIStackView()
+    
+    private lazy var cardViews: [StatisticsCardView] = (0..<4).map { _ in
+        StatisticsCardView()
+    }
 
+    private lazy var stubContainerView = UIView()
     private lazy var stubStackView = UIStackView()
     private lazy var stubImageView = UIImageView()
     private lazy var stubTextLabel = UILabel()
+    
+    // MARK: - Initialization
+    init(
+        viewModel: StatisticsViewModel,
+        analyticsService: AnalyticsServiceProtocol
+    ) {
+        self.viewModel = viewModel
+        self.analyticsService = analyticsService
+        
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        nil
+    }
     
     // MARK: - Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         
         setupView()
+        bind()
+        viewModel.loadData()
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        
+        analyticsService.report(event: .open, screen: .statistics)
+    }
+    
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        
+        analyticsService.report(event: .close, screen: .statistics)
     }
     
     // MARK: - UI Setup
@@ -23,12 +64,17 @@ final class StatisticsViewController: UIViewController {
         view.backgroundColor = .ypWhite
         
         setupTitleLabel()
-        setupContainerView()
         setupStub()
+        setupScrollView()
+        setupContentStackView()
+        
+        cardViews.forEach {
+            contentStackView.addArrangedSubview($0)
+        }
     }
     
     private func setupTitleLabel() {
-        titleLabel.text = "Статистика"
+        titleLabel.text = R.string.localizable.statisticsTitle()
         titleLabel.textColor = .ypBlack
         titleLabel.font = UIFont.systemFont(ofSize: 34, weight: .bold)
         
@@ -47,28 +93,8 @@ final class StatisticsViewController: UIViewController {
         ])
     }
     
-    private func setupContainerView() {
-        view.addSubview(containerView)
-        containerView.translatesAutoresizingMaskIntoConstraints = false
-        
-        NSLayoutConstraint.activate([
-            containerView.topAnchor.constraint(
-                equalTo: titleLabel.bottomAnchor
-            ),
-            containerView.bottomAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.bottomAnchor
-            ),
-            containerView.leadingAnchor.constraint(
-                equalTo: view.leadingAnchor
-            ),
-            containerView.trailingAnchor.constraint(
-                equalTo: view.trailingAnchor
-            ),
-        ])
-    }
-    
     private func setupStub() {
-        stubTextLabel.text = "Анализировать пока нечего"
+        stubTextLabel.text = R.string.localizable.statisticsStubLabel()
         stubTextLabel.textColor = .ypBlack
         stubTextLabel.font = UIFont.systemFont(ofSize: 12, weight: .medium)
         
@@ -79,18 +105,32 @@ final class StatisticsViewController: UIViewController {
         stubStackView.distribution = .fill
         stubStackView.spacing = 8
         
+        view.addSubview(stubContainerView)
+        stubContainerView.addSubview(stubStackView)
         stubStackView.addArrangedSubview(stubImageView)
         stubStackView.addArrangedSubview(stubTextLabel)
         
-        containerView.addSubview(stubStackView)
+        stubContainerView.translatesAutoresizingMaskIntoConstraints = false
         stubStackView.translatesAutoresizingMaskIntoConstraints = false
         
         NSLayoutConstraint.activate([
+            stubContainerView.topAnchor.constraint(
+                equalTo: titleLabel.bottomAnchor
+            ),
+            stubContainerView.bottomAnchor.constraint(
+                equalTo: view.safeAreaLayoutGuide.bottomAnchor
+            ),
+            stubContainerView.leadingAnchor.constraint(
+                equalTo: view.leadingAnchor
+            ),
+            stubContainerView.trailingAnchor.constraint(
+                equalTo: view.trailingAnchor
+            ),
             stubStackView.centerXAnchor.constraint(
-                equalTo: containerView.centerXAnchor
+                equalTo: stubContainerView.centerXAnchor
             ),
             stubStackView.centerYAnchor.constraint(
-                equalTo: containerView.centerYAnchor
+                equalTo: stubContainerView.centerYAnchor
             ),
             stubImageView.widthAnchor.constraint(
                 equalToConstant: 80
@@ -99,5 +139,83 @@ final class StatisticsViewController: UIViewController {
                 equalToConstant: 80
             ),
         ])
+    }
+    
+    private func setupScrollView() {
+        scrollView.backgroundColor = .ypWhite
+        scrollView.showsVerticalScrollIndicator = false
+        
+        view.addSubview(scrollView)
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        
+        scrollView.contentInset = UIEdgeInsets(
+            top: 24,
+            left: 0,
+            bottom: 0,
+            right: 0
+        )
+        
+        NSLayoutConstraint.activate([
+            scrollView.topAnchor.constraint(
+                equalTo: titleLabel.bottomAnchor,
+                constant: 53
+            ),
+            scrollView.leadingAnchor.constraint(
+                equalTo: view.leadingAnchor
+            ),
+            scrollView.trailingAnchor.constraint(
+                equalTo: view.trailingAnchor
+            ),
+            scrollView.bottomAnchor.constraint(
+                equalTo: view.safeAreaLayoutGuide.bottomAnchor
+            ),
+        ])
+    }
+    
+    private func setupContentStackView() {
+        contentStackView.axis = .vertical
+        contentStackView.spacing = 12
+        
+        scrollView.addSubview(contentStackView)
+        contentStackView.translatesAutoresizingMaskIntoConstraints = false
+        
+        NSLayoutConstraint.activate([
+            contentStackView.topAnchor.constraint(
+                equalTo: scrollView.contentLayoutGuide.topAnchor
+            ),
+            contentStackView.leadingAnchor.constraint(
+                equalTo: scrollView.frameLayoutGuide.leadingAnchor,
+                constant: 16
+            ),
+            contentStackView.trailingAnchor.constraint(
+                equalTo: scrollView.frameLayoutGuide.trailingAnchor,
+                constant: -16
+            ),
+            contentStackView.bottomAnchor.constraint(
+                equalTo: scrollView.contentLayoutGuide.bottomAnchor
+            ),
+        ])
+    }
+    
+    // MARK: - Binding
+    private func bind() {
+        viewModel.onStatisticsStateChange = { [weak self] cards in
+            guard
+                let self,
+                cards.count == cardViews.count else {
+                return
+            }
+            
+            zip(cards, self.cardViews).forEach { card, cardView in
+                cardView.configure(with: card)
+            }
+        }
+        
+        viewModel.onEmptyStateChange = { [weak self] isEmpty in
+            guard let self else { return }
+            
+            self.stubContainerView.isHidden = !isEmpty
+            self.scrollView.isHidden = isEmpty
+        }
     }
 }
